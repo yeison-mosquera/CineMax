@@ -1,0 +1,25 @@
+﻿@model CineMax.Models.Pelicula
+@{
+    ViewData["Title"] = "Eliminar Película";
+}
+
+<h1 class="text-center mb-4">Eliminar Película</h1>
+
+<div class="mx-auto" style="max-width:600px;">
+    <dl class="row text-white">
+        <dt class="col-sm-3">Título</dt>
+        <dd class="col-sm-9">@Model.Titulo</dd>
+        <dt class="col-sm-3">Género</dt>
+        <dd class="col-sm-9">@Model.Genero</dd>
+        <dt class="col-sm-3">Director</dt>
+        <dd class="col-sm-9">@Model.Director</dd>
+        <dt class="col-sm-3">Sinopsis</dt>
+        <dd class="col-sm-9">@Model.Sinopsis</dd>
+    </dl>
+
+    <form asp-action="Delete" method="post" class="text-center">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger me-2">Eliminar</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>

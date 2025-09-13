@@ -1,0 +1,91 @@
+﻿@model CineMax.Models.Pelicula
+
+@{
+    ViewData["Title"] = "Detalles de Película";
+    var promedio = Model.Calificaciones.Any() ? Model.Calificaciones.Average(c => c.Score) : 0;
+    var votos = Model.Calificaciones.Count();
+}
+
+<h1>@Model.Titulo</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        <img src="@Model.Poster" alt="Poster de @Model.Titulo" class="img-fluid" />
+    </div>
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-3">Sinopsis</dt>
+            <dd class="col-sm-9">@Model.Sinopsis</dd>
+
+            <dt class="col-sm-3">Director</dt>
+            <dd class="col-sm-9">@Model.Director</dd>
+
+            <dt class="col-sm-3">Género</dt>
+            <dd class="col-sm-9">@Model.Genero</dd>
+
+            <dt class="col-sm-3">Promedio de Calificación</dt>
+            <dd class="col-sm-9">@promedio.ToString("0.0") (@votos votos)</dd>
+        </dl>
+    </div>
+</div>
+
+<hr />
+
+<h4>Califica esta película</h4>
+<form asp-controller="Calificaciones" asp-action="Crear" method="post">
+    <input type="hidden" name="PeliculaId" value="@Model.Id" />
+    <div class="form-group">
+        <label>Puntaje:</label>
+        <div>
+            @for (int i = 1; i <= 5; i++)
+            {
+                <label class="me-2">
+                    <input type="radio" name="Puntaje" value="@i" required /> ⭐ @i
+                </label>
+            }
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary mt-2">Enviar Calificación</button>
+</form>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-info mt-3">@TempData["Mensaje"]</div>
+}
+
+<hr />
+
+<h4>Últimas calificaciones</h4>
+@if (Model.Calificaciones != null && Model.Calificaciones.Any())
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Puntaje</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var calificacion in Model.Calificaciones.OrderByDescending(c => c.CreatedAt).Take(5))
+            {
+                <tr>
+                    <td>@(calificacion.User?.UserName ?? "Anónimo")</td>
+                    <td>@calificacion.Score</td>
+                    <td>@calificacion.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No hay calificaciones aún.</p>
+}
+
+<hr />
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Editar</a>
+    <a asp-action="Index" class="btn btn-secondary">Volver a la lista</a>
+</div>

@@ -1,0 +1,42 @@
+﻿@model CineMax.Models.Pelicula
+
+@{
+    ViewData["Title"] = "Agregar Nueva Película";
+}
+
+<h1>Agregar Nueva Película</h1>
+
+<form asp-action="Create">
+    <div class="form-group mb-3">
+        <label asp-for="Titulo" class="form-label"></label>
+        <input asp-for="Titulo" class="form-control" />
+        <span asp-validation-for="Titulo" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Genero" class="form-label"></label>
+        <input asp-for="Genero" class="form-control" />
+        <span asp-validation-for="Genero" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Director" class="form-label"></label>
+        <input asp-for="Director" class="form-control" />
+        <span asp-validation-for="Director" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Sinopsis" class="form-label"></label>
+        <textarea asp-for="Sinopsis" class="form-control"></textarea>
+        <span asp-validation-for="Sinopsis" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Poster" class="form-label"></label>
+        <input asp-for="Poster" class="form-control" placeholder="https://..." />
+        <span asp-validation-for="Poster" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>

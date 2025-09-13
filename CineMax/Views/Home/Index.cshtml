@@ -1,0 +1,90 @@
+﻿@model IEnumerable<CineMax.Models.Pelicula>
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+
+<h1 class="mb-4">Cartelera de Películas</h1>
+
+<div class="row" id="peliculas-container">
+    @foreach (var pelicula in Model)
+    {
+        var promedio = pelicula.Calificaciones.Any() ? pelicula.Calificaciones.Average(c => c.Score) : 0;
+        var votos = pelicula.Calificaciones.Count();
+        <div class="col-md-3 mb-4" id="pelicula-@pelicula.Id">
+            <div class="card h-100 shadow-sm">
+                <img src="@pelicula.Poster" class="card-img-top" alt="@pelicula.Titulo" style="height: 300px; object-fit: cover;" />
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">@pelicula.Titulo</h5>
+                    <p class="card-text"><b>Promedio:</b> <span class="promedio">@promedio.ToString("0.0")</span> ⭐ (@votos votos)</p>
+
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <div class="mt-auto">
+                            <label>Votar:</label>
+                            <div class="d-flex">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <button class="btn btn-sm btn-outline-primary me-1 votar-btn" data-id="@pelicula.Id" data-puntaje="@i">@i ⭐</button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<hr />
+<h3>Ranking</h3>
+<table class="table table-bordered" id="ranking-table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Película</th>
+            <th>Promedio</th>
+            <th>Votos</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var (pelicula, index) in Model.OrderByDescending(p => p.Calificaciones.Any() ? p.Calificaciones.Average(c => c.Score) : 0).Select((p, i) => (p, i + 1)))
+        {
+            var promedio = pelicula.Calificaciones.Any() ? pelicula.Calificaciones.Average(c => c.Score) : 0;
+            var votos = pelicula.Calificaciones.Count();
+            <tr>
+                <td>@index</td>
+                <td>@pelicula.Titulo</td>
+                <td>@promedio.ToString("0.0")</td>
+                <td>@votos</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(function(){
+            $(".votar-btn").click(function(){
+                var peliculaId = $(this).data("id");
+                var puntaje = $(this).data("puntaje");
+
+                $.post("@Url.Action("Votar", "Home")", { peliculaId: peliculaId, puntaje: puntaje }, function(response){
+                    if(response.success){
+                        // Actualizar ranking
+                        var tbody = $("#ranking-table tbody");
+                        tbody.empty();
+                        $.each(response.ranking, function(index, p){
+                            tbody.append("<tr><td>"+(index+1)+"</td><td>"+p.titulo+"</td><td>"+p.promedio.toFixed(1)+"</td><td>"+p.votos+"</td></tr>");
+                        });
+
+                        // Actualizar promedio en la card
+                        var card = $("#pelicula-"+peliculaId);
+                        card.find(".promedio").text(response.ranking.find(r => r.id===peliculaId).promedio.toFixed(1));
+                    } else {
+                        alert(response.message);
+                    }
+                });
+            });
+        });
+    </script>
+}

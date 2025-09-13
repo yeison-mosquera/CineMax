@@ -1,0 +1,57 @@
+﻿@model IEnumerable<CineMax.Models.Pelicula>
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+
+<h1 class="mb-4">Cartelera de Películas</h1>
+
+<div class="mb-3 text-center">
+    <a asp-action="Create" class="btn btn-success">➕ Crear Nueva Película</a>
+</div>
+
+<div class="row justify-content-center" id="peliculas-container">
+    @foreach (var pelicula in Model)
+    {
+        var promedio = pelicula.Calificaciones.Any() ? pelicula.Calificaciones.Average(c => c.Score) : 0;
+        var votos = pelicula.Calificaciones.Count();
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-4">
+            <div class="card h-100 shadow-sm" id="pelicula-@pelicula.Id">
+                <img src="@pelicula.Poster" class="card-img-top" alt="@pelicula.Titulo" />
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title text-center">@pelicula.Titulo</h5>
+                    <p class="card-text text-center"><b>Promedio:</b> <span class="promedio">@promedio.ToString("0.0")</span> ⭐ (@votos votos)</p>
+
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <div class="mt-auto text-center">
+                            <div class="d-flex justify-content-center mb-2">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <button class="btn btn-sm btn-outline-primary me-1 votar-btn" data-id="@pelicula.Id" data-puntaje="@i">@i ⭐</button>
+                                }
+                            </div>
+                            <button class="btn btn-success btn-sm enviar-voto-btn" data-id="@pelicula.Id">💾 Enviar Votación</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mt-auto text-center">
+                            <a class="btn btn-primary w-100" asp-area="Identity" asp-page="/Account/Login">🔑 Inicia sesión para votar</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<hr />
+<h3>Ranking</h3>
+<table class="table table-bordered" id="ranking-table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Película</th>
+            <th>Promedio</th>
+            <th>Votos</th>
+        </tr>
+    </thead

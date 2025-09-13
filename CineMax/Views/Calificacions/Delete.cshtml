@@ -1,0 +1,19 @@
+﻿@model CineMax.Models.Calificacion
+
+@{
+    ViewData["Title"] = "Eliminar Calificación";
+}
+
+<h2>Eliminar Calificación</h2>
+
+<h3>¿Estás seguro que deseas eliminar esta calificación?</h3>
+<div>
+    <h4>@Model.Pelicula?.Titulo</h4>
+    <p>Puntuación: @Model.Score</p>
+</div>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button> |
+    <a asp-action="Index">Cancelar</a>
+</form>

@@ -1,0 +1,63 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Ranking de Películas";
+}
+
+<h1>Ranking de Películas</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <table class="table table-bordered text-center" id="ranking-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Película</th>
+                    <th>Promedio</th>
+                    <th>Votos</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var (p, index) in Model.Select((value, i) => (value, i + 1)))
+                {
+                    <tr>
+                        <td>@index</td>
+                        <td>@p.Titulo</td>
+                        <td>@((double)p.Promedio).ToString("0.0")</td>
+                        <td>@p.Votos</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-md-6">
+        <canvas id="rankingChart" height="300"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let ctx = document.getElementById('rankingChart').getContext('2d');
+        let rankingData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Select(p => new { p.Titulo, p.Promedio })));
+
+        let rankingChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: rankingData.map(r=>r.Titulo),
+                datasets: [{
+                    label: 'Promedio de Calificaciones',
+                    data: rankingData.map(r=>r.Promedio.toFixed(1)),
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                scales: { x: { beginAtZero: true, max: 5 } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    </script>
+}
